@@ -3,9 +3,9 @@
 - **Project:** Cutroom
 - **Event:** Build Break
 - **What it does:** Finds the shots in a rough cut, prices a Hedra remake and fits it to a budget with the fewest model changes.
-- **Live app:** not deployed
-- **Repo:** none
-- **Frontend:** not deployed
+- **Live app:** https://aliiqbal24.github.io/cutroom/
+- **Repo:** https://github.com/aliiqbal24/cutroom
+- **Frontend:** Other
 - **Convex deployment:** not deployed
 - **Components:** none
 - **Partner stack:** convex, hedra
@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-22T10:25:00Z
-- **Last updated:** 2026-12-22T10:55:44Z
+- **Last updated:** 2026-12-22T10:57:45Z
 
 ## Partner evidence
 
@@ -37,3 +37,7 @@ Added sequential WebCodecs decoding and a portable project format. Verified the 
 ### 2026-12-22 - 8846211
 
 Made a 516-frame Blender short and a one-minute narrated walkthrough using real browser captures. The close-up at 8.75 seconds lasts two seconds but needs a four-second Veo request. The sample preserves its edit and cuts projected spending from $6.00 to $3.366 (`public/film/signal.mp4`, `public/demo.mp4`, `public/demo.vtt`).
+
+### 2026-12-22 - 6324ba1
+
+Published the GitHub Pages preview. Checked play, split, undo, budget fitting, ZIP export, video import and project round trip against the live URL. The preview reads Hedra directly and supports file exchange. Realtime rooms have been tested separately on local Convex (`scripts/browser.mjs`, `src/main.tsx`).
