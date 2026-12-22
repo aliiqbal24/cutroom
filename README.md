@@ -6,13 +6,13 @@
 
 A two-second blink can cost four seconds of video generation. Cutroom takes a rough cut, finds the hard cuts in your browser and turns them into a shot-by-shot plan for Hedra. You can decide where to spend before anyone runs a model.
 
-**Hosting note** · The public preview uses direct Hedra reads and .cutroom file sharing. Live rooms currently run on the local Convex backend.
+**Try it together.** Open Share → Create room and paste the link into a second window. You can change the plan from either window without sending your footage to a server.
 
 ## Try it in a minute
 
 1. Play the sample. At 00:08.75 the little orange operator blinks. Click **Unused** to see where the extra 8.5 seconds come from.
 2. The director has locked the opening shot. Leave the budget at $3.50 and choose **Fit to budget**. Review the four proposed changes. The edit stays 21.5 seconds.
-3. Apply the changes. Choose **Share** to save an independent .cutroom plan. With Convex connected, start a room, then open the link in another window. On shot 04, add a take. Watch the other window update.
+3. Apply the changes. Choose **Share** to save an independent .cutroom plan. Or start a room and open the link in a second window. On shot 04, add a take. Watch the other window update.
 4. **Export pack** downloads the plan, JPEG references, trim list and Hedra requests. The editor has no job-submission code and needs no API key.
 
 Try **Open cut → Rescan cut** or drop in your own video (up to 120 seconds, 240 MB and 60 shots). Use H.264 MP4 for broad compatibility. The app supports 16:9, 9:16 and square. Click the ruler to seek, press S to split and use Join to combine adjacent shots. Local plans persist in this browser. Reattach your file after reloading.
