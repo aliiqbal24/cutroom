@@ -41,6 +41,9 @@ export const length = (p: Plan, i: number) =>
   (p.shots[i + 1]?.start ?? p.duration) - p.shots[i].start
 export function validate(p: Plan) {
   if (
+    typeof p.clip !== 'string' ||
+    typeof p.name !== 'string' ||
+    !Array.isArray(p.shots) ||
     !Number.isInteger(p.duration) ||
     p.duration > 120000 ||
     !p.name.trim() ||
@@ -55,6 +58,9 @@ export function validate(p: Plan) {
     p.budget > 9999990 ||
     p.shots.some(
       (s, i) =>
+        typeof s.locked !== 'boolean' ||
+        typeof s.prompt !== 'string' ||
+        typeof s.model !== 'string' ||
         !Number.isInteger(s.start) ||
         length(p, i) < 200 ||
         s.prompt.length > 1200 ||

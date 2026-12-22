@@ -63,6 +63,7 @@ export async function pack(p: Plan, src: string, catalog: Catalog, status: (n: n
   } finally {
     decoder?.close()
   }
+  files['Plan.cutroom'] = json(p)
   files['plan.json'] = json({
     format: 1,
     title: p.name,

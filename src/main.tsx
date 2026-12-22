@@ -272,7 +272,30 @@ function App() {
     show('')
     magnify(1)
   }
+  function downloadPlan() {
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(
+      new Blob([JSON.stringify(p, null, 2)], { type: 'application/json' }),
+    )
+    a.download = 'Plan.cutroom'
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(a.href), 15000)
+    show('')
+  }
   async function analyze(file?: File) {
+    if (!room && file?.name.endsWith('.cutroom')) {
+      try {
+        if (file.size > 512000) throw Error()
+        const plan: Plan = JSON.parse(await file.text())
+        validate(plan)
+        switchTo(plan, plan.clip === 'broadcast' ? film : plan.clip === p.clip ? src : '')
+        say('Plan opened')
+      } catch {
+        show('')
+        say('This plan could not be opened. Check the file.')
+      }
+      return
+    }
     if (room && src) return
     show('')
     tick(0)
@@ -517,7 +540,7 @@ function App() {
       fit: 'Fit to budget',
       about: 'Cutroom',
       catalog: 'Hedra rate card',
-      share: room ? 'Room link' : 'Invite an editor',
+      share: room ? 'Room link' : 'Share a plan',
       export: 'Export Hedra pack',
       open: 'Open a cut',
       join: 'Join these shots?',
@@ -555,7 +578,7 @@ function App() {
         hidden
         ref={input}
         type="file"
-        accept="video/*"
+        accept="video/*,.cutroom"
         onChange={(e) => {
           const file = e.target.files?.[0]
           if (file) analyze(file)
@@ -949,7 +972,7 @@ function App() {
             </button>
           </div>
           {modal === 'demo' && (
-            <video controls autoPlay playsInline src="./demo.mp4">
+            <video controls autoPlay playsInline poster="./cover.jpg" src="./demo.mp4">
               <track kind="captions" src="./demo.vtt" srcLang="en" label="English" />
             </video>
           )}
@@ -985,7 +1008,8 @@ function App() {
               </p>
               <button className="upload" onClick={() => input.current?.click()}>
                 <Upload />
-                Choose video<small>Up to 2 minutes · 240 MB · 16:9, 9:16 or square</small>
+                Choose video or .cutroom plan
+                <small>Up to 2 minutes · 240 MB · 16:9, 9:16 or square</small>
               </button>
               <div className="actions">
                 <button className="outline" onClick={() => switchTo(sample, film)}>
@@ -1021,17 +1045,30 @@ function App() {
               </>
             ) : (
               <>
+                {client && (
+                  <>
+                    <p>
+                      Start a live copy of this plan. Convex stores the title, file fingerprint,
+                      timing, directions, selections and budget for seven days. Your footage and
+                      frames stay on this device.
+                    </p>
+                    <p>Anyone with the link can edit. Your local copy stays separate.</p>
+                  </>
+                )}
                 <p>
-                  Start a live copy of this plan. Convex stores the title, file fingerprint, timing,
-                  directions, selections and budget for seven days. Your footage and frames stay on
-                  this device.
+                  Send a .cutroom file for independent edits. It includes prompts, timing, title,
+                  fingerprint and settings. Open it via Open cut. Share the source video separately.
                 </p>
-                <p>Anyone with the link can edit. Your local copy stays separate.</p>
                 <div className="actions">
-                  <button className="lime" disabled={!live || !!working} onClick={share}>
-                    {live ? 'Create room' : direct ? 'Rooms offline' : 'Connecting to Convex…'}
-                    <ArrowRight />
+                  <button className={client ? 'outline' : 'lime'} onClick={downloadPlan}>
+                    Save .cutroom
                   </button>
+                  {client && (
+                    <button className="lime" disabled={!live || !!working} onClick={share}>
+                      {live ? 'Create room' : direct ? 'Rooms offline' : 'Connecting to Convex…'}
+                      <ArrowRight />
+                    </button>
+                  )}
                 </div>
               </>
             ))}

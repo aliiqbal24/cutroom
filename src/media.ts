@@ -97,42 +97,54 @@ export async function scan(
     return c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data
   }
   try {
-    const starts = [0]
-    let prev = await grab(0),
-      moving = 6
-    const step = 160
-    for (let t = step; t < duration - 80; t += step) {
-      const next = await grab(t),
-        d = difference(prev, next)
-      if (d > Math.max(23, moving * 2.5)) {
-        // Bisect to distinguish an edit from a smooth pan. Verify adjacent frames.
-        let lo = t - step,
-          hi = t,
-          a = prev,
-          b = next
-        while (hi - lo > 1) {
-          const mid = (lo + hi) >> 1,
-            ref = await grab(mid)
-          if (difference(ref, a) < difference(ref, b)) {
-            lo = mid
-            a = ref
-          } else {
-            hi = mid
-            b = ref
-          }
-        }
-        if (
-          difference(a, b) > Math.max(21, d * 0.58) &&
-          hi - starts.at(-1)! >= 200 &&
-          duration - hi >= 200
-        )
-          starts.push(hi)
+    let decoded = null
+    if (typeof VideoDecoder !== 'undefined') {
+      try {
+        const { sequential } = await import('./decode')
+        decoded = await sequential(src, duration, progress, signal, difference)
+      } catch {
+        signal.throwIfAborted()
       }
-      if (starts.length > 60) throw Error('More than 60 cuts. Choose a shorter sequence.')
-      moving = moving * 0.8 + 0.2 * Math.min(22, d)
-      prev = next
-      progress(t / duration)
     }
+    const starts = decoded ?? [0]
+    if (!decoded) {
+      let prev = await grab(0),
+        moving = 6
+      const step = 160
+      for (let t = step; t < duration - 80; t += step) {
+        const next = await grab(t),
+          d = difference(prev, next)
+        if (d > Math.max(23, moving * 2.5)) {
+          // Bisect to distinguish an edit from a smooth pan. Verify adjacent frames.
+          let lo = t - step,
+            hi = t,
+            a = prev,
+            b = next
+          while (hi - lo > 1) {
+            const mid = (lo + hi) >> 1,
+              ref = await grab(mid)
+            if (difference(ref, a) < difference(ref, b)) {
+              lo = mid
+              a = ref
+            } else {
+              hi = mid
+              b = ref
+            }
+          }
+          if (
+            difference(a, b) > Math.max(21, d * 0.58) &&
+            hi - starts.at(-1)! >= 200 &&
+            duration - hi >= 200
+          )
+            starts.push(hi)
+        }
+        if (starts.length > 60) throw Error('More than 60 cuts. Choose a shorter sequence.')
+        moving = moving * 0.8 + 0.2 * Math.min(22, d)
+        prev = next
+        progress(t / duration)
+      }
+    }
+    if (starts.length > 60) throw Error('More than 60 cuts. Choose a shorter sequence.')
     // Divide long continuous takes at the maximum supported generation length.
     const max = Math.max(
       ...routes.filter((r) => r.aspects.includes(aspect)).map((r) => r.times.at(-1)!),

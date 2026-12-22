@@ -32,7 +32,7 @@ try {
   const saving = page.waitForEvent('download', { timeout: 40000 })
   await hit('Download ZIP')
   const files = unzipSync(await readFile(await (await saving).path()))
-  assert.equal(Object.keys(files).length, 25)
+  assert.equal(Object.keys(files).length, 26)
   assert.equal(
     JSON.parse(strFromU8(files['requests/04.json'])).input.prompt,
     'Two amber lights blink just once.',
@@ -62,6 +62,7 @@ try {
   page.on('request', (r) => {
     if (r.method() === 'POST') network.push(r.url())
   })
+  console.time('Local scan')
   await hit('Open cut')
   await page.locator('input[type=file]').setInputFiles('public/film/signal.mp4')
   await page.waitForFunction(
@@ -73,7 +74,19 @@ try {
   assert.equal(await page.locator('.shot').count(), 7)
   assert.deepEqual(network, [])
   assert.deepEqual(errors, [])
+  console.timeEnd('Local scan')
   console.log('Local scan passed.')
+  await hit('Open cut')
+  await page
+    .locator('input[type=file]')
+    .setInputFiles({
+      name: 'Plan.cutroom',
+      mimeType: 'application/json',
+      buffer: Buffer.from(files['Plan.cutroom']),
+    })
+  await page.getByText('Plan opened', { exact: true }).waitFor()
+  assert.equal(await price(), '$3.366')
+  console.log('Round-trip project passed.')
 } finally {
   await browser.close()
 }
